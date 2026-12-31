@@ -22,7 +22,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v
   with:
-  cmdline-tools-version: latest
+  cmdline-tools-version: 11.0
  - name: Set up Gradle
      uses: gradle/actions/setup-gradle@v4
       - name: Ensure debug keystore exists on runner
