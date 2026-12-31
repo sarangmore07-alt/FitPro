@@ -20,11 +20,12 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
+        uses: android-actions/setup-android@v
+  with:
+  cmdline-tools-version: latest
+      
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-
+        uses: gradle/actions/setup-gradle@v
       - name: Ensure debug keystore exists on runner
         run: |
           if [ ! -f debug.keystore ]; then
