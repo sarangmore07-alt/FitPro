@@ -1,0 +1,255 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidDateString(val) {
+      return val is string && val.size() == 10 && val.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidRankTier(val) {
+      return val in ['ROOKIE', 'BRONZE', 'SILVER', 'GOLD', 'APEX'];
+    }
+
+    function isValidFitnessGoal(val) {
+      return val in ['MUSCLE_GAIN', 'LEAN_CUT', 'STRENGTH', 'ENDURANCE'];
+    }
+
+    function isValidDietPref(val) {
+      return val in ['OMNIVORE', 'VEGETARIAN', 'VEGAN', 'PESCATARIAN', 'EGGETARIAN'];
+    }
+
+    function isValidAvatarGender(val) {
+      return val in ['MALE', 'FEMALE'];
+    }
+
+    function isValidFocusArea(val) {
+      return val in ['FULL_BODY', 'CHEST_TRICEPS', 'BACK_BICEPS', 'LEGS_GLUTES', 'SHOULDERS_ABS', 'CARDIO_HIIT', 'MOBILITY'];
+    }
+
+    function isValidEffortLevel(val) {
+      return val in ['LIGHT', 'MODERATE', 'HARD', 'BEAST'];
+    }
+
+    function isValidMealType(val) {
+      return val in ['BREAKFAST', 'LUNCH', 'SNACK', 'DINNER'];
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId == userId &&
+        data.athleteId is string && data.athleteId.size() >= 5 && data.athleteId.size() <= 20 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 120)) &&
+        data.xp is int && data.xp >= 0 && data.xp <= 1000000 &&
+        isValidRankTier(data.rankTier) &&
+        data.currentStreak is int && data.currentStreak >= 0 && data.currentStreak <= 10000 &&
+        data.longestStreak is int && data.longestStreak >= 0 && data.longestStreak <= 10000 &&
+        data.totalWorkouts is int && data.totalWorkouts >= 0 && data.totalWorkouts <= 100000 &&
+        data.totalWaterMl is int && data.totalWaterMl >= 0 && data.totalWaterMl <= 100000000 &&
+        (!('lastWorkoutDate' in data) || data.lastWorkoutDate == '' || isValidDateString(data.lastWorkoutDate)) &&
+        data.dailyWaterGoalMl is int && data.dailyWaterGoalMl >= 500 && data.dailyWaterGoalMl <= 10000 &&
+        data.dailyProteinGoalG is int && data.dailyProteinGoalG >= 30 && data.dailyProteinGoalG <= 400 &&
+        isValidFitnessGoal(data.fitnessGoal) &&
+        isValidDietPref(data.dietPreference) &&
+        (!('avatarGender' in data) || isValidAvatarGender(data.avatarGender)) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidWorkoutLog(data, userId) {
+      return data.userId == userId &&
+        isValidDateString(data.date) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+        isValidFocusArea(data.focusArea) &&
+        data.durationMinutes is int && data.durationMinutes >= 1 && data.durationMinutes <= 480 &&
+        data.caloriesBurned is int && data.caloriesBurned >= 0 && data.caloriesBurned <= 5000 &&
+        data.waterBreaksCount is int && data.waterBreaksCount >= 0 && data.waterBreaksCount <= 50 &&
+        data.waterDuringWorkoutMl is int && data.waterDuringWorkoutMl >= 0 && data.waterDuringWorkoutMl <= 10000 &&
+        isValidEffortLevel(data.effortLevel) &&
+        data.exercises is list && data.exercises.size() <= 30 &&
+        (data.exercises.size() == 0 || data.exercises[0] is map) &&
+        data.notes is string && data.notes.size() <= 600 &&
+        data.xpAwarded is int && data.xpAwarded >= 0 && data.xpAwarded <= 500 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidWaterLog(data, userId) {
+      return data.userId == userId &&
+        isValidDateString(data.date) &&
+        data.amountMl is int && data.amountMl >= 50 && data.amountMl <= 2000 &&
+        data.note is string && data.note.size() <= 120 &&
+        data.duringWorkout is bool &&
+        data.loggedAtMillis is int && data.loggedAtMillis >= 0 &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidSavedDish(data, userId) {
+      return data.userId == userId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        isValidMealType(data.mealType) &&
+        data.proteinGrams is int && data.proteinGrams >= 1 && data.proteinGrams <= 200 &&
+        data.calories is int && data.calories >= 10 && data.calories <= 3000 &&
+        data.carbsGrams is int && data.carbsGrams >= 0 && data.carbsGrams <= 400 &&
+        data.fatGrams is int && data.fatGrams >= 0 && data.fatGrams <= 200 &&
+        data.prepMinutes is int && data.prepMinutes >= 1 && data.prepMinutes <= 300 &&
+        data.tag is string && data.tag.size() <= 60 &&
+        data.description is string && data.description.size() <= 500 &&
+        data.ingredients is list && data.ingredients.size() <= 30 &&
+        (data.ingredients.size() == 0 || data.ingredients[0] is string) &&
+        data.steps is list && data.steps.size() <= 20 &&
+        (data.steps.size() == 0 || data.steps[0] is string) &&
+        (data.dateConsumed == '' || isValidDateString(data.dateConsumed)) &&
+        data.tried is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll([
+          'userId', 'athleteId', 'displayName', 'xp', 'rankTier',
+          'currentStreak', 'longestStreak', 'totalWorkouts', 'totalWaterMl',
+          'dailyWaterGoalMl', 'dailyProteinGoalG', 'fitnessGoal',
+          'dietPreference', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'athleteId', 'displayName', 'email', 'xp', 'rankTier',
+          'currentStreak', 'longestStreak', 'totalWorkouts', 'totalWaterMl',
+          'lastWorkoutDate', 'dailyWaterGoalMl', 'dailyProteinGoalG',
+          'fitnessGoal', 'dietPreference', 'avatarGender', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().athleteId == existing().athleteId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'email', 'xp', 'rankTier', 'currentStreak',
+          'longestStreak', 'totalWorkouts', 'totalWaterMl', 'lastWorkoutDate',
+          'dailyWaterGoalMl', 'dailyProteinGoalG', 'fitnessGoal',
+          'dietPreference', 'avatarGender', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /workouts/{workoutId} {
+        allow get: if isOwner(userId) && isValidId(workoutId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(workoutId) &&
+          incoming().keys().hasAll([
+            'userId', 'date', 'title', 'focusArea', 'durationMinutes',
+            'caloriesBurned', 'waterBreaksCount', 'waterDuringWorkoutMl',
+            'effortLevel', 'exercises', 'notes', 'xpAwarded',
+            'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'date', 'title', 'focusArea', 'durationMinutes',
+            'caloriesBurned', 'waterBreaksCount', 'waterDuringWorkoutMl',
+            'effortLevel', 'exercises', 'notes', 'xpAwarded',
+            'createdAt', 'updatedAt'
+          ]) &&
+          isValidWorkoutLog(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(workoutId) &&
+          isValidWorkoutLog(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'date', 'title', 'focusArea', 'durationMinutes', 'caloriesBurned',
+            'waterBreaksCount', 'waterDuringWorkoutMl', 'effortLevel',
+            'exercises', 'notes', 'xpAwarded', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(workoutId);
+      }
+
+      match /waterLogs/{waterLogId} {
+        allow get: if isOwner(userId) && isValidId(waterLogId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(waterLogId) &&
+          incoming().keys().hasAll([
+            'userId', 'date', 'amountMl', 'note', 'duringWorkout',
+            'loggedAtMillis', 'createdAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'date', 'amountMl', 'note', 'duringWorkout',
+            'loggedAtMillis', 'createdAt'
+          ]) &&
+          isValidWaterLog(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(waterLogId);
+      }
+
+      match /savedDishes/{dishId} {
+        allow get: if isOwner(userId) && isValidId(dishId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(dishId) &&
+          incoming().keys().hasAll([
+            'userId', 'name', 'mealType', 'proteinGrams', 'calories',
+            'carbsGrams', 'fatGrams', 'prepMinutes', 'tag', 'description',
+            'ingredients', 'steps', 'dateConsumed', 'tried',
+            'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'name', 'mealType', 'proteinGrams', 'calories',
+            'carbsGrams', 'fatGrams', 'prepMinutes', 'tag', 'description',
+            'ingredients', 'steps', 'dateConsumed', 'tried',
+            'createdAt', 'updatedAt'
+          ]) &&
+          isValidSavedDish(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(dishId) &&
+          isValidSavedDish(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'mealType', 'proteinGrams', 'calories', 'carbsGrams',
+            'fatGrams', 'prepMinutes', 'tag', 'description', 'ingredients',
+            'steps', 'dateConsumed', 'tried', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(dishId);
+      }
+    }
+  }
+}

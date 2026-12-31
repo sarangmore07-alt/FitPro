@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">FitPro</string>
+    <string name="nav_rank">Rank</string>
+    <string name="nav_log">Log</string>
+    <string name="nav_water">Hydration</string>
+    <string name="nav_diet">Nutrition</string>
+    <string name="auth_tagline">Train consistently. Hydrate with intent. Fuel recovery. Track your tier.</string>
+    <string name="auth_sign_in_google">Sign in with Google</string>
+    <string name="auth_feature_rank">Progressive athlete rank tiers</string>
+    <string name="auth_feature_log">Daily workout log &amp; hydration timer</string>
+    <string name="auth_feature_diet">High-protein meal plans &amp; coaching chat</string>
+    <string name="cd_rank_character">Athlete portrait for current fitness rank</string>
+    <string name="cd_copy_id">Copy Athlete ID</string>
+    <string name="cd_sign_out">Sign out</string>
+    <string name="cd_add_workout">Register today\'s workout</string>
+    <string name="cd_delete">Delete item</string>
+    <string name="cd_edit">Edit workout</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_water_timer">Water break countdown timer</string>
+    <string name="cd_ai_generate">Generate personalized high-protein diet plan</string>
+    <string name="cd_save_dish">Save dish</string>
+</resources>

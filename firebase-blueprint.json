@@ -1,0 +1,196 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Authenticated athlete profile with unique Athlete ID, fitness rank, streak, XP, and daily goals.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "athleteId": { "type": "string", "description": "Unique human-readable Athlete ID (e.g., IR-48A9-K2F1)." },
+        "displayName": { "type": "string", "description": "User display name." },
+        "email": { "type": "string", "description": "Optional user email address." },
+        "xp": { "type": "integer", "description": "Total fitness experience points earned." },
+        "rankTier": {
+          "type": "string",
+          "enum": ["ROOKIE", "BRONZE", "SILVER", "GOLD", "APEX"],
+          "description": "Current fitness rank tier."
+        },
+        "currentStreak": { "type": "integer", "description": "Current consecutive workout day streak." },
+        "longestStreak": { "type": "integer", "description": "Best consecutive workout day streak." },
+        "totalWorkouts": { "type": "integer", "description": "Total number of logged workouts." },
+        "totalWaterMl": { "type": "integer", "description": "Lifetime water logged in milliliters." },
+        "lastWorkoutDate": { "type": "string", "description": "Last logged workout date in yyyy-MM-dd format." },
+        "dailyWaterGoalMl": { "type": "integer", "description": "Daily hydration target in milliliters." },
+        "dailyProteinGoalG": { "type": "integer", "description": "Daily protein target in grams." },
+        "fitnessGoal": {
+          "type": "string",
+          "enum": ["MUSCLE_GAIN", "LEAN_CUT", "STRENGTH", "ENDURANCE"],
+          "description": "Primary fitness objective."
+        },
+        "dietPreference": {
+          "type": "string",
+          "enum": ["OMNIVORE", "VEGETARIAN", "VEGAN", "PESCATARIAN", "EGGETARIAN"],
+          "description": "Preferred diet style for AI meal plans."
+        },
+        "avatarGender": {
+          "type": "string",
+          "enum": ["MALE", "FEMALE"],
+          "description": "Optional preferred 3D rank character style (male or female)."
+        },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId",
+        "athleteId",
+        "displayName",
+        "xp",
+        "rankTier",
+        "currentStreak",
+        "longestStreak",
+        "totalWorkouts",
+        "totalWaterMl",
+        "dailyWaterGoalMl",
+        "dailyProteinGoalG",
+        "fitnessGoal",
+        "dietPreference",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkoutLog": {
+      "title": "Workout Log",
+      "description": "Daily workout register record detailing exercises, duration, calories, effort, and water breaks.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "date": { "type": "string", "description": "Workout date in yyyy-MM-dd format." },
+        "title": { "type": "string", "description": "Title of the workout session." },
+        "focusArea": {
+          "type": "string",
+          "enum": ["FULL_BODY", "CHEST_TRICEPS", "BACK_BICEPS", "LEGS_GLUTES", "SHOULDERS_ABS", "CARDIO_HIIT", "MOBILITY"],
+          "description": "Target muscle group or session style."
+        },
+        "durationMinutes": { "type": "integer", "description": "Duration in minutes." },
+        "caloriesBurned": { "type": "integer", "description": "Estimated calories burned." },
+        "waterBreaksCount": { "type": "integer", "description": "Number of water breaks during workout." },
+        "waterDuringWorkoutMl": { "type": "integer", "description": "Total water consumed during workout in ml." },
+        "effortLevel": {
+          "type": "string",
+          "enum": ["LIGHT", "MODERATE", "HARD", "BEAST"],
+          "description": "Perceived workout intensity."
+        },
+        "exercises": {
+          "type": "array",
+          "description": "List of completed exercises (name, sets, reps, weightKg)."
+        },
+        "notes": { "type": "string", "description": "Personal workout notes and reflections." },
+        "xpAwarded": { "type": "integer", "description": "XP granted for registering this workout." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId",
+        "date",
+        "title",
+        "focusArea",
+        "durationMinutes",
+        "caloriesBurned",
+        "waterBreaksCount",
+        "waterDuringWorkoutMl",
+        "effortLevel",
+        "exercises",
+        "notes",
+        "xpAwarded",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WaterLog": {
+      "title": "Water Break Log",
+      "description": "Timestamped hydration entry recorded during or outside workouts.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "date": { "type": "string", "description": "Date in yyyy-MM-dd format." },
+        "amountMl": { "type": "integer", "description": "Water volume in milliliters." },
+        "note": { "type": "string", "description": "Optional context note." },
+        "duringWorkout": { "type": "boolean", "description": "True if logged during a workout water break." },
+        "loggedAtMillis": { "type": "integer", "description": "Client epoch millis for display sorting within the day." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId",
+        "date",
+        "amountMl",
+        "note",
+        "duringWorkout",
+        "loggedAtMillis",
+        "createdAt"
+      ]
+    },
+    "SavedDish": {
+      "title": "Saved High-Protein Dish",
+      "description": "AI-generated or curated high-protein dish saved or logged as consumed.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "name": { "type": "string", "description": "Dish name." },
+        "mealType": {
+          "type": "string",
+          "enum": ["BREAKFAST", "LUNCH", "SNACK", "DINNER"],
+          "description": "Meal slot."
+        },
+        "proteinGrams": { "type": "integer", "description": "Protein in grams." },
+        "calories": { "type": "integer", "description": "Calories per serving." },
+        "carbsGrams": { "type": "integer", "description": "Carbohydrates in grams." },
+        "fatGrams": { "type": "integer", "description": "Fat in grams." },
+        "prepMinutes": { "type": "integer", "description": "Preparation time in minutes." },
+        "tag": { "type": "string", "description": "Short label such as Post-Workout or New Try." },
+        "description": { "type": "string", "description": "Brief overview of why this dish fuels training." },
+        "ingredients": { "type": "array", "description": "Ingredient list." },
+        "steps": { "type": "array", "description": "Preparation steps." },
+        "dateConsumed": { "type": "string", "description": "yyyy-MM-dd date when eaten, or empty string." },
+        "tried": { "type": "boolean", "description": "Whether the user has tried this dish." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId",
+        "name",
+        "mealType",
+        "proteinGrams",
+        "calories",
+        "carbsGrams",
+        "fatGrams",
+        "prepMinutes",
+        "tag",
+        "description",
+        "ingredients",
+        "steps",
+        "dateConsumed",
+        "tried",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user athlete profile, rank progression, Athlete ID, and goals."
+    },
+    "/users/{userId}/workouts/{workoutId}": {
+      "schema": { "$ref": "#/entities/WorkoutLog" },
+      "description": "Daily workout register entries owned by the user."
+    },
+    "/users/{userId}/waterLogs/{waterLogId}": {
+      "schema": { "$ref": "#/entities/WaterLog" },
+      "description": "Water break and daily hydration entries owned by the user."
+    },
+    "/users/{userId}/savedDishes/{dishId}": {
+      "schema": { "$ref": "#/entities/SavedDish" },
+      "description": "Saved and logged high-protein dishes owned by the user."
+    }
+  }
+}

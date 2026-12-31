@@ -1,0 +1,8 @@
+{
+  "name": "FitPro",
+  "description": "Track daily workouts, water breaks, personalized high-protein diet plans, and progress from starter to pro muscular athlete.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
