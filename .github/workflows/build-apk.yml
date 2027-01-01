@@ -4,9 +4,8 @@ on:
   push:
     branches: [ main, master ]
   workflow_dispatch:
-
-jobs:
-  build-apk:
+  jobs:
+    build-apk:
     runs-on: ubuntu-latest
 
     steps:
@@ -20,10 +19,10 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v
+        uses: android-actions/setup-android@v3
   with:
   cmdline-tools-version: '11.0'
-          -name: Set up Gradle
+          - name: Set up Gradle
    uses: gradle/actions/setup-gradle@v4
       - name: Ensure debug keystore exists on runner
         run: |
