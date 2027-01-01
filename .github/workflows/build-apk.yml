@@ -1,5 +1,4 @@
 name: Build FitPro APK
-
 on:
   push:
     branches: [ main, master ]
