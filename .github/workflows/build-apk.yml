@@ -1,12 +1,11 @@
-name: Build APK
+name: Build FitPro APK
 
 on:
-  workflow_dispatch:
   push:
-    branches: [ main ]
-
+    branches: [ main, master ]
+  workflow_dispatch:
 jobs:
-  build:
+    build-apk:
     runs-on: ubuntu-latest
 
     steps:
@@ -19,14 +18,31 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+    cmdline-tools-version: '11.0'
+      - name: Set up Gradle
+   uses: gradle/actions/setup-gradle@v4
+      - name: Ensure debug keystore exists on runner
+        run: |
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v -keystore debug.keystore -alias androiddebugkey \
+              -storepass android -keypass android -keyalg RSA -keysize 2048 \
+              -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          echo "=== Runner Debug SHA-1 (add to Firebase if needed for Google Sign-In) ==="
+          keytool -list -v -keystore debug.keystore -alias androiddebugkey \
+            -storepass android -keypass android | grep -E "SHA1:|SHA256:"
 
       - name: Build Debug APK
-        run: ./gradlew assembleDebug
+        run: |
+          chmod +x ./gradlew
+          ./gradlew :app:assembleDebug
 
-      - name: Upload APK
+      - name: Upload FitPro APK
         uses: actions/upload-artifact@v4
         with:
-          name: app-debug
+          name: FitPro-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
